@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QQㄋㄟㄋㄟ好喝到咩噗茶 | 你要不要聽聽看你在說什麼</title>
+    <!-- 引入 Google Fonts: Montserrat & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 React 與 Framer Motion (Browser Bundle) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0f172a',
+                        secondary1: '#d4a373',
+                        secondary2: '#e2e8f0',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'soft': '2rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .floating-shape {
+            position: absolute;
+            z-index: -1;
+            filter: blur(40px);
+            opacity: 0.4;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="font-sans text-primary">
+
+    <div id="root"></div>
+
+    <!-- 使用 Babel 轉換 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // 圖片生成邏輯與載入狀態組件
+        const GeneratedImage = ({ prompt, className, alt }) => {
+            const [imageUrl, setImageUrl] = useState(null);
+            const apiKey = ""; // 執行環境會自動提供
+
+            useEffect(() => {
+                const fetchImage = async () => {
+                    try {
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                instances: { prompt: prompt },
+                                parameters: { sampleCount: 1 }
+                            })
+                        });
+                        const result = await response.json();
+                        if (result.predictions && result.predictions[0]) {
+                            setImageUrl(`data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`);
+                        }
+                    } catch (error) {
+                        console.error("Image generation failed:", error);
+                    }
+                };
+                fetchImage();
+            }, [prompt]);
+
+            if (!imageUrl) {
+                return (
+                    <div className={`${className} bg-slate-200 animate-pulse flex items-center justify-center`}>
+                        <div className="text-slate-400">正在製作新鮮飲品...</div>
+                    </div>
+                );
+            }
+
+            return <img src={imageUrl} alt={alt} className={className} />;
+        };
+
+        const Navbar = () => (
+            <nav className="fixed top-0 left-0 right-0 z-50 p-4">
+                <div className="max-w-7xl mx-auto glass-nav px-8 py-4 rounded-full flex justify-between items-center shadow-lg border border-white/20">
+                    <div className="flex items-center space-x-2">
+                        <div className="w-10 h-10 bg-secondary1 rounded-full flex items-center justify-center text-white">
+                            <i data-lucide="coffee"></i>
+                        </div>
+                        <span className="font-display font-black text-xl tracking-tighter">MEPPU TEA</span>
+                    </div>
+                    <div className="hidden md:flex space-x-8 font-medium">
+                        <a href="#story" className="hover:text-secondary1 transition-colors">品牌使命</a>
+                        <a href="#products" className="hover:text-secondary1 transition-colors">精選菜單</a>
+                        <a href="#reviews" className="hover:text-secondary1 transition-colors">好評推薦</a>
+                    </div>
+                    <button className="bg-primary text-white px-6 py-2 rounded-full font-bold hover:scale-105 transition-transform active:scale-95 shadow-md">
+                        立即預約
+                    </button>
+                </div>
+            </nav>
+        );
+
+        const DecorativeBackground = () => (
+            <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+                <motion.div 
+                    animate={{ y: [0, 50, 0], x: [0, 30, 0] }}
+                    transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+                    className="floating-shape bg-secondary1 w-64 h-64 rounded-full top-20 -left-20"
+                />
+                <motion.div 
+                    animate={{ y: [0, -40, 0], x: [0, -20, 0] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                    className="floating-shape bg-blue-200 w-96 h-96 rounded-full bottom-20 -right-20"
+                />
+            </div>
+        );
+
+        const App = () => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, []);
+
+            return (
+                <div className="relative">
+                    <Navbar />
+                    <DecorativeBackground />
+
+                    <section className="min-h-screen flex flex-col justify-center items-center pt-20 px-4 text-center">
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8 }}
+                            className="max-w-4xl"
+                        >
+                            <h1 className="font-display text-7xl md:text-9xl font-black mb-6 leading-none tracking-tighter">
+                                說出<span className="text-secondary1 italic underline decoration-blue-500/30">來</span>
+                            </h1>
+                            <p className="text-2xl md:text-3xl font-medium text-slate-500 mb-10 max-w-2xl mx-auto">
+                                你要不要聽聽看你在說什麼？
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                                <button className="bg-primary text-white text-xl px-12 py-5 rounded-full font-bold shadow-2xl hover:bg-slate-800 transition-all hover:scale-105 active:scale-95">
+                                    立即開始預約
+                                </button>
+                                <button className="border-2 border-primary text-primary text-xl px-12 py-5 rounded-full font-bold hover:bg-primary hover:text-white transition-all hover:scale-105 active:scale-95">
+                                    查看分店
+                                </button>
+                            </div>
+                        </motion.div>
+                    </section>
+
+                    <section id="story" className="py-24 px-6 max-w-7xl mx-auto">
+                        <div className="grid md:grid-cols-2 gap-16 items-center bg-white p-12 rounded-soft shadow-xl border border-secondary2/50">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.6 }}
+                                viewport={{ once: true }}
+                                className="relative"
+                            >
+                                <GeneratedImage 
+                                    prompt="A professional studio photo of a delicious bubble milk tea with plenty of brown sugar boba pearls at the bottom, creamy milk swirl, high quality, soft lighting, creative tea shop atmosphere"
+                                    className="rounded-soft w-full h-[500px] object-cover shadow-2xl"
+                                    alt="珍珠奶茶品牌故事"
+                                />
+                                <div className="absolute -bottom-8 -right-8 w-40 h-40 bg-secondary1 rounded-soft flex items-center justify-center text-white p-6 transform rotate-12 shadow-lg z-10">
+                                    <p className="font-bold text-center leading-tight text-lg">堅持使用<br/>台灣在地茶葉</p>
+                                </div>
+                            </motion.div>
+                            <motion.div
+                                initial={{ opacity: 0, x: 50 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.6 }}
+                                viewport={{ once: true }}
+                            >
+                                <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">我們不只賣茶，<br/><span className="text-secondary1">更賣一份勇氣。</span></h2>
+                                <p className="text-xl text-slate-600 leading-relaxed mb-8">
+                                    在這個委婉的時代，我們決定把名字取得讓人尷尬，是為了讓每個人在點餐時都能鼓起勇氣大聲說出心聲。每一杯「QQㄋㄟㄋㄟ好喝到咩噗茶」，都是經過 120 小時研發，保證讓你喝到懷疑人生。
+                                </p>
+                            </motion.div>
+                        </div>
+                    </section>
+
+                    <section id="products" className="py-24 px-6 bg-secondary2/20">
+                        <div className="max-w-7xl mx-auto">
+                            <div className="text-center mb-16">
+                                <h2 className="text-5xl font-black font-display mb-4">精選咩噗菜單</h2>
+                                <p className="text-xl text-slate-500">這些品名你真的敢在櫃檯大聲唸出來嗎？</p>
+                            </div>
+                            <div className="grid md:grid-cols-3 gap-10">
+                                {[
+                                    { 
+                                        title: "QQ ㄋㄟㄋㄟ好喝到咩噗茶", 
+                                        price: "$65", 
+                                        prompt: "A close up photo of a classic bubble milk tea with brown sugar pearls in a clear tall glass, condensation on glass, high end commercial photography, bright and playful style"
+                                    },
+                                    { 
+                                        title: "你要不要聽聽看你在說什麼紅", 
+                                        price: "$45", 
+                                        prompt: "A glass of premium Taiwanese black tea, clear amber color, ice cubes clinking, sunlit, minimalist aesthetic, tea shop vibe"
+                                    },
+                                    { 
+                                        title: "這個珍珠太過分了拿鐵", 
+                                        price: "$75", 
+                                        prompt: "A beautiful tea latte with a thick layer of white cheese foam on top, brown sugar boba pearls at the bottom, marble effect of milk and tea, professional food styling"
+                                    }
+                                ].map((item, idx) => (
+                                    <motion.div
+                                        key={idx}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: idx * 0.1 }}
+                                        whileHover={{ y: -12 }}
+                                        className="group bg-white p-6 rounded-soft shadow-xl border border-slate-100 transition-all"
+                                    >
+                                        <div className="overflow-hidden rounded-soft mb-6">
+                                            <GeneratedImage 
+                                                prompt={item.prompt}
+                                                className="w-full h-72 object-cover group-hover:scale-110 transition-transform duration-500"
+                                                alt={item.title}
+                                            />
+                                        </div>
+                                        <h3 className="text-2xl font-bold mb-2 group-hover:text-secondary1 transition-colors">{item.title}</h3>
+                                        <div className="flex justify-between items-center mt-6">
+                                            <span className="text-3xl font-black text-primary italic">{item.price}</span>
+                                            <button className="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center hover:bg-secondary1 transition-all shadow-lg active:scale-90">
+                                                <i data-lucide="shopping-cart" className="w-5 h-5"></i>
+                                            </button>
+                                        </div>
+                                    </motion.div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="bg-primary text-white py-24 px-6 mt-12 relative overflow-hidden">
+                        <div className="max-w-7xl mx-auto relative z-10 text-center">
+                            <h3 className="font-display font-black text-3xl tracking-tighter mb-8">MEPPU TEA.</h3>
+                            <p className="text-slate-500 text-sm">© 2024 QQㄋㄟㄋㄟ好喝到咩噗茶. 版權所有，你要不要聽聽看你在說什麼？</p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
